@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+db.sqlite3
+staticfiles/
+.venv/
+*.log
+Project Report - NORTHSTAR.docx
+.DS_Store
+.DS_Store

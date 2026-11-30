@@ -1,0 +1,47 @@
+{% extends 'expedition/base.html' %}
+{% block title %}{{ cargo.reference }} | {{ site_name }}{% endblock %}
+{% block content %}
+<section class="page-hero hero-detail">
+  <div class="container">
+    <a class="text-link" href="{% url 'expedition:cargo_list' %}">← Cargo tracking</a>
+    <div class="detail-heading">
+      <div>
+        <span class="mono eyebrow">{{ cargo.reference }}</span>
+        <h1>{{ cargo.description }}</h1>
+        <p class="lead">Booked by {{ cargo.sender_name }} for {{ cargo.expedition.name }}.</p>
+      </div>
+      <div class="detail-actions">
+        <span class="badge badge-large badge-{{ cargo.status|lower }}">{{ cargo.get_status_display }}</span>
+        {% if perms.expedition.change_cargo %}
+          <a class="btn btn-outline btn-small" href="{% url 'expedition:cargo_update' cargo.pk %}">Edit cargo</a>
+        {% endif %}
+        {% if perms.expedition.delete_cargo %}
+          <form method="post" action="{% url 'expedition:cargo_delete' cargo.pk %}" onsubmit="return confirm('Delete {{ cargo.reference }}?');">
+            {% csrf_token %}<button class="btn btn-danger btn-small" type="submit">Delete</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container narrow">
+    <div class="grid grid-4 fact-grid">
+      <div class="fact"><span>Origin</span><strong>{{ cargo.origin }}</strong></div>
+      <div class="fact"><span>Destination</span><strong>{{ cargo.destination }}</strong></div>
+      <div class="fact"><span>Weight</span><strong>{{ cargo.weight_kg|floatformat:2 }} kg</strong></div>
+      <div class="fact"><span>ETA</span><strong>{{ cargo.eta|default:"—" }}</strong></div>
+      <div class="fact"><span>Mission</span><strong>{% if perms.expedition.view_expedition %}<a href="{{ cargo.expedition.get_absolute_url }}">{{ cargo.expedition.code }}</a>{% else %}{{ cargo.expedition.code }}{% endif %}</strong></div>
+      <div class="fact"><span>Booked on</span><strong>{{ cargo.created_at|date:"d M Y H:i" }}</strong></div>
+    </div>
+    <div class="callout mt-5">
+      <h3>Route progress</h3>
+      <ol class="tracker">
+        <li class="done">Booked</li>
+        <li class="{% if cargo.status == 'IN_TRANSIT' or cargo.status == 'DELIVERED' %}done{% endif %}">In transit</li>
+        <li class="{% if cargo.status == 'DELIVERED' %}done{% endif %}">Delivered</li>
+      </ol>
+    </div>
+  </div>
+</section>
+{% endblock %}
